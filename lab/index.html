@@ -1,0 +1,106 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雾灯岛 · Game Doctor</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111d28;color:#e9f6ec;font:16px/1.6 system-ui}main{width:min(1050px,94%);margin:auto}header,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;padding:15px 0}a{color:#dcfa9a}h1,p{margin:0}h1{font-size:clamp(21px,4vw,34px)}small{font:14px monospace;color:#a9c3ce}canvas{display:block;width:100%;height:clamp(310px,57vh,630px);border-radius:18px;touch-action:none;cursor:grab}button{font:600 15px system-ui;color:inherit;background:#2b4050;padding:12px;border:none;border-radius:10px}button[aria-pressed=true]{background:#dcfa9a;color:#162b28}#status{font-weight:700}#stats{font-size:14px;color:#acc8d0;padding:12px 0}p{font-size:15px}aside{padding:0 0 28px}button{cursor:pointer}#err{color:#ffb5a4}
+</style>
+<main><header><a href="../">← 工具箱</a><small>GAME DOCTOR / 01</small></header>
+<div class="row"><h1>雾灯岛 · 镜头遮挡实验</h1><span id="status">正在准备场景</span></div>
+<div id="err" role="alert"></div><canvas aria-label="拖动查看角色与石墙"></canvas>
+<div class="row"><div><button id="bad">原镜头</button> <button id="good">防遮挡</button> <button id="reset">重开场景</button></div><a href="../report.html">查看报告 ↗</a></div>
+<aside><p>试着找到戴红帽的角色。切换「防遮挡」，再左右拖动画面绕岛观察。检测的是相机到角色胸口的视线，无法代表整个身体。</p><div id="stats"></div>
+<small>按 1 / 2 切换镜头，R 重开。资源数来自 renderer.info，非显存字节。</small></aside></main>
+<script type="module">
+import * as T from './three.module.js';
+const $=s=>document.querySelector(s), canvas=$('canvas');
+let renderer;
+try{renderer=new T.WebGLRenderer({canvas,antialias:true})}catch(e){$('#status').textContent='无法启动';$('#err').textContent='请开启 WebGL 2 或换用支持硬件加速的浏览器。';throw e}
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(61,1,.08,110);
+scene.background=new T.Color(0xffd8ab);scene.fog=new T.FogExp2(0xffdac0,.046);
+const cache=new Map(),geo={cube:new T.BoxGeometry(),cone:new T.ConeGeometry(1,1,8),tube:new T.CylinderGeometry(1,1,1,12),ball:new T.IcosahedronGeometry(1,1)};
+function obj(shape,color,x,y,z,w,h,d,unlit=false){
+ const key=color+'-'+unlit;
+ if(!cache.has(key))cache.set(key,unlit?new T.MeshBasicMaterial({color}):new T.MeshStandardMaterial({color,flatShading:true}));
+ const o=new T.Mesh(geo[shape],cache.get(key));o.position.set(x,y,z);o.scale.set(w,h,d);scene.add(o);return o
+}
+const sun=new T.DirectionalLight(0xffe3b8,2.3);sun.position.set(-4,8,4);scene.add(sun,new T.HemisphereLight(0xfff4ff,0x8b94be,1.8));
+obj('cube',0x428d98,0,-.66,0,140,.2,140);
+obj('tube',0x66566a,0,-.55,0,5.6,.94,5.6);obj('tube',0x779460,0,-.08,0,5.5,.19,5.5);
+for(let i=0;i<8;i++)obj('cube',0xd8b780,0,.02,2.4-i*.82,1.8,.04,.75);
+for(let i=0;i<36;i++){
+ const a=i*2.4,r=13+i%7;
+ obj('cone',i%2?0x657789:0x688b87,Math.sin(a)*r,-1,Math.cos(a)*r,4,4+(i%6)*2,4)
+}
+for(let i=0;i<13;i++){
+ const a=i*2.4,x=4.6*Math.sin(a),z=4.6*Math.cos(a);
+ if(Math.abs(x)<1.7)continue;
+ obj('tube',0x724932,x,.52,z,.14,1,.14);
+ for(let k=0;k<3;k++)obj('cone',[0x15544f,0x227363,0x3d8970][k],x,1+k*.5,z,.86-.16*k,1.7,.86-.16*k);
+}
+for(let i=0;i<4;i++){
+ obj('tube',i%2?0xcb4830:0xffebca,-2, .55+i*1.05,-2.9,.7-i*.06,1.1,.7-i*.06)
+}
+obj('tube',0xffdf75,-2,4.6,-2.9,.53,.82,.53,true);
+obj('cone',0x2e3d51,-2,5.3,-2.9,.85,.65,.85);
+for(let i=0;i<32;i++){
+ const x=Math.sin(i*11)*4,z=Math.cos(i*4)*3;
+ if(Math.abs(x)>1.2)obj('ball',i%2?0xffcb48:0xfff4cd,x,.16,z,.1,.14,.1);
+}
+for(const x of [-.22,.22]){
+ obj('cube',0x27314e,x,.27,0,.28,.46,.38);
+ obj('ball',0x43293f,x*.65,1.43,.385,.048,.07,.046);
+}
+obj('cube',0x17528e,0,.8,0,.82,.9,.55);
+obj('cube',0xff5942,0,1.1,.05,.87,.19,.65);
+obj('cube',0xffc099,0,1.48,0,.82,.66,.78);
+obj('tube',0xce232b,0,1.88,0,.63,.26,.63);
+obj('ball',0xf02a24,0,2,0,.54,.45,.54);
+const walls=[];
+for(let i=-2;i<=2;i++){
+ for(let k=0;k<4;k++)walls.push(obj('cube',(k+i)%2?0x515977:0x616982,i*.88,k*.7+.35,3.45,.87,.69,.62));
+ walls.push(obj('cube',0x8490a5,i*.88,2.9,3.45,.87,.2,.78));
+}
+scene.updateMatrixWorld(true);
+const aim=new T.Vector3(0,1.1,0),ray=new T.Raycaster(),dir=new T.Vector3();
+let angle=0,fixed=false,count=0,last='',distance=0;
+function resize(){camera.aspect=canvas.clientWidth/canvas.clientHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false)}
+resize();window.addEventListener('resize',resize);
+function reset(){
+ // Reallocate mesh resources, preserving sharing within the scene.
+ const next=new Map();
+ for(const o of scene.children)if(o.isMesh){
+   for(const key of ['geometry','material']){
+     const original=o[key];
+     if(!next.has(original))next.set(original,original.clone());
+     o[key]=next.get(original);
+   }
+ }
+ for(const key of Object.keys(geo))geo[key]=next.get(geo[key])||geo[key];
+ for(const [key,value] of cache)cache.set(key,next.get(value)||value);
+ for(const asset of next.keys())asset.dispose();
+ angle=0;fixed=false;count++;last='';
+}
+$('#bad').onclick=()=>fixed=false;$('#good').onclick=()=>fixed=true;$('#reset').onclick=reset;
+window.onkeydown=e=>{if(e.key==='1')fixed=false;if(e.key==='2')fixed=true;if(e.key.toLowerCase()==='r')reset()};
+let start;
+canvas.onpointerdown=e=>{start=e.clientX;canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(start!=null){angle+=(e.clientX-start)*.012;start=e.clientX}};
+canvas.onpointerup=canvas.onpointercancel=()=>start=null;
+function draw(){
+ dir.set(Math.sin(angle),.33,Math.cos(angle)).normalize();
+ ray.set(aim,dir);
+ const hit=ray.intersectObjects(walls,false)[0];
+ distance=fixed&&hit?Math.min(8,hit.distance-.23):8;
+ camera.position.copy(aim).addScaledVector(dir,distance);camera.lookAt(aim);
+ renderer.render(scene,camera);
+ const text=hit&&hit.distance<distance?'视线受阻':'视线通畅';
+ const key=text+fixed+distance.toFixed(2);
+ if(last!==key){
+  $('#status').textContent=text;$('#bad').setAttribute('aria-pressed',!fixed);$('#good').setAttribute('aria-pressed',fixed);
+  const i=renderer.info;
+  $('#stats').textContent='相机距离 '+distance.toFixed(2)+'　绘制 '+i.render.calls+' 次　三角面 '+i.render.triangles+'　几何 '+i.memory.geometries+'　纹理 '+i.memory.textures+'　重开 '+count;last=key
+ }
+ requestAnimationFrame(draw)
+}
+draw();
+window.__gameDoctor=()=>({render:{...renderer.info.render},memory:{...renderer.info.memory},distance,resets:count});
+</script></html>
