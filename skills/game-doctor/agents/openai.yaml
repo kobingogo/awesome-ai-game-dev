@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Doctor"
+  short_description: "用操作记录和截图诊断游戏的镜头、手感、性能及首次试玩问题"
+  default_prompt: "用 $game-doctor 检查我的小游戏，先复现最影响玩家的问题，再给出复测方案。"

@@ -1,0 +1,40 @@
+{
+  "version": "159.0.8154.113",
+  "viewport": {
+    "width": 390,
+    "height": 800
+  },
+  "touch": true,
+  "steps": [
+    {
+      "op": "tap",
+      "x": 195,
+      "y": 560,
+      "image": "01.png"
+    },
+    {
+      "op": "check",
+      "selector": "#status",
+      "text": "城门已开",
+      "actual": "城门已开",
+      "pass": true,
+      "image": "02.png"
+    },
+    {
+      "op": "tap",
+      "x": 195,
+      "y": 688,
+      "image": "03.png"
+    },
+    {
+      "op": "check",
+      "selector": "#status",
+      "text": "已回营地",
+      "actual": "已回营地",
+      "pass": true,
+      "image": "04.png"
+    }
+  ],
+  "errors": [],
+  "status": "checks-passed"
+}

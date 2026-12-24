@@ -1,0 +1,6 @@
+{"viewport":{"width":1280,"height":800},"touch":false,"steps":[
+  {"op":"click","x":640,"y":560},
+  {"op":"check","selector":"#status","text":"城门已开"},
+  {"op":"click","x":640,"y":688},
+  {"op":"check","selector":"#status","text":"已回营地"}
+]}
