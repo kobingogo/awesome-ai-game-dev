@@ -36,3 +36,30 @@ node scripts/probe.cjs http://127.0.0.1:5173/ plan.json attempt-01
 ```
 
 若输出 blocked，先查地址、浏览器安装、选择器和超时；若输出 failed，检查 errors 与各个 check 的 actual。若文字通过但截图仍然看不见目标，报告视觉遮挡，不要只引用退出码。
+
+## 自动生成 HTML 报告
+
+每次正常启动浏览器后，结果目录包含 report.json、可离线打开的 report.html 和逐步 PNG。报告嵌入截图，分享前检查隐私。计划可填写 title、notes、ready（等待可见的选择器）。每步 label 会作为报告小标题。
+
+check 只检查一个匹配元素，要求 CSS 可见、位于视口、九个采样点中至少一个可命中，最后比较去除首尾空白的 innerText。对于不接收事件的 HUD，同步临时调整 pointer-events 再恢复。该方法只能筛掉常见误判，不能证明文字没有被部分遮住，无法穿透画布识别物体。动态状态可在断言前添加 wait。不要用内部变量替代玩家画面。
+
+## 采集帧时间和重开趋势
+
+在 steps 中加入以下步骤，ms 范围为 500 至 30000。第一次预热，正式结果建议用固定路径多测几轮。
+
+```json
+{"op":"sample","label":"重开后第 1 轮","ms":10000,"series":"同一镜位"}
+```
+
+脚本采样 requestAnimationFrame 的回调间隔，报告 FPS、P50、P95 和超过 50 ms 的次数。切到后台将中断采样。它不测 GPU 渲染耗时，页面即使停止绘制也可能有正常回调。
+
+在**自己的开发版本**里，如需额外记录 Three.js 计数，将以下只读函数放在 renderer 初始化后。结束后移除。未接入时只报告帧间隔。多通道渲染应明确 renderer.info 的重置时机。
+
+```js
+window.__gameDoctor = () => ({
+  render: {...renderer.info.render},
+  memory: {...renderer.info.memory}
+});
+```
+
+相同 series 的样本会比较几何和纹理计数，连续至少三次严格增长才给出提示。先排除每轮新加载的资源与正常缓存增长。几何和纹理稳定也不能排除其他内存泄漏。建议在相同镜位重开 5 次，与不重开的对照比较。查看 [3D 样例与操作计划](https://github.com/kobingogo/awesome-ai-game-dev/tree/main/tests/3d)。

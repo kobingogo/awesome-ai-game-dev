@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src blob:; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Model Inspector · Kobin 游戏工具箱</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{--ink:#192f2b;--paper:#f5f5ed;--acid:#ddfa92;--forest:#143c33;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,"PingFang SC",sans-serif;margin:0}
+main,nav,footer{width:min(1136px,92%);margin:auto}nav,footer,.row,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{padding:21px 0;border-bottom:1px solid #c7cdc3}nav b{font:bold 18px monospace;letter-spacing:1px}nav b:before{content:"✦";background:var(--forest);color:var(--acid);padding:5px 8px;margin-right:10px}
+a{color:inherit;text-underline-offset:4px}nav a{text-decoration:none;font-size:14px;font-weight:650}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(35px,5vw,66px);letter-spacing:-.05em;line-height:1.14;margin:8px 0 14px}h2{font-size:24px;letter-spacing:-.5px}h3{font-size:17px}small,.tag{font:600 12px/1.6 monospace;letter-spacing:1px}.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:32px;align-items:center;padding:36px 0}
+.drop{border:2px dashed #86a094;background:#e4eddf;text-align:center;padding:21px;border-radius:15px}.over{border-color:#17342b;background:var(--acid)}
+button,.button{font:inherit;font-size:14px;font-weight:650;background:var(--forest);color:white;border:none;border-radius:8px;padding:11px 17px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.button:hover{filter:brightness(1.2)}button:focus-visible,a:focus-visible{outline:3px solid #da703e;outline-offset:2px}.ghost{background:transparent;color:inherit;text-decoration:underline;text-underline-offset:4px}
+.dim,footer{color:#506761;font-size:14px}.drop h3{margin-bottom:8px}.drop .dim{margin-top:8px;font-size:13px}
+#panel{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+.card{padding:26px;border:1px solid #d3dbd1;background:#fffefa;border-radius:18px;min-width:0;overflow-wrap:anywhere}
+.dark{background:var(--forest);color:#f5fff7;border:0}.dark .dim,.dark small{color:#b8d4c7}
+select{font:inherit;background:#f6f8ec;border:1px solid #c8d4c9;border-radius:7px;padding:9px;max-width:100%;color:var(--ink)}
+.big{font:700 clamp(29px,4vw,48px)/1.25 system-ui;letter-spacing:-1.2px;margin-top:10px}.big span{font-size:19px;letter-spacing:0}.chart{display:flex;height:24px;gap:2px;margin:17px 0 12px;border-radius:5px;overflow:hidden}
+.legend{display:grid;grid-template-columns:1fr auto 64px;font-variant-numeric:tabular-nums;gap:9px;padding:6px 0;font-size:15px}.legend span:last-child{text-align:right;color:#bcdbcf}.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:9px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:17px;border-top:1px solid #ffffff40;padding-top:15px}.stats b{display:block;color:var(--acid);font-size:21px}
+#insight{margin:15px 0}#insight p{font-size:15px;margin:10px 0}#insight strong{display:block;font-size:21px;margin-bottom:5px}#insight .note{padding:12px;background:#f1f4e9;border-radius:8px}
+.tools{justify-content:start;gap:8px}.secondary{background:#e7eddf;color:#15352c}
+#status{font-size:14px;margin-bottom:10px;white-space:pre-line;overflow-wrap:anywhere}
+details{margin:14px 0}summary{cursor:pointer;font-weight:650}.board{margin:16px 0}.scroll{overflow:auto;max-height:340px}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;font-size:14px;font-variant-numeric:tabular-nums}th,td{padding:7px 11px;border-bottom:1px solid #d9dfd6}th{position:sticky;top:0;background:#eef2e7}td:first-child,th:first-child{text-align:left}td button{padding:4px 0;background:none;color:var(--forest);text-decoration:underline}tr.active{background:#eef5d9}
+#doctor{background:#242e44;color:white;margin-top:18px;padding:30px;border-radius:18px}#doctor p{margin:10px 0 18px;max-width:700px}#doctor small{color:#adc6ff}#doctor .button{background:var(--acid);color:#16382f}code,textarea{font:14px/1.6 monospace}textarea{width:100%;min-height:180px}footer{padding:30px 0}.links{display:flex;gap:18px;flex-wrap:wrap}
+[hidden]{display:none!important}@media(max-width:760px){.hero,#panel{grid-template-columns:100%}.hero{gap:17px;padding:22px 0}.card,#doctor{padding:18px}.drop{padding:14px 8px}.stats b{font-size:17px}.stats .dim{font-size:12px}nav{padding:15px 0}.links{gap:12px}.legend{font-size:14px}.row{gap:6px}nav b{font-size:15px}.tools button{font-size:13px;padding:10px 12px}.hero p{font-size:14px}select{width:100%}.ghost{padding:10px}}
+</style>
+<nav><b>KOBIN / GAME LAB</b><div class="links"><a href="#doctor">Game Doctor</a><a href="https://github.com/kobingogo/awesome-ai-game-dev">GitHub ↗</a></div></nav>
+<main>
+<div class="hero"><div><small>01　/　GLB 模型体检</small><h1>Model Inspector</h1><p>模型为什么这么大？拆开看顶点、贴图和索引各占多少。</p></div>
+<div class="drop" id="drop"><h3>拖入一个或多个 .glb 文件</h3><input type="file" id="files" accept=".glb" multiple hidden>
+<button id="choose">＋ 选择本地模型</button><button class="ghost" id="demo">查看示例数据</button>
+<div class="dim">仅浏览器本地分析 · 不上传 · 每个 ≤ 128 MiB</div></div></div>
+<div id="status" role="status"></div>
+<div id="panel">
+<div class="card dark"><div class="row"><small id="kind"></small><select aria-label="选择模型" id="pick"></select></div>
+<div class="big" id="size"></div><div class="dim" id="bytes"></div>
+<div id="chart" class="chart"></div><div id="legend"></div><div class="stats" id="stats"></div></div>
+<div class="card"><small>优化建议　/　按当前文件计算</small><div id="insight"></div>
+<div class="tools"><button id="copy">复制优化提示词</button><button id="save" class="secondary">导出报告 ↓</button></div>
+<div role="status" class="dim" id="msg"></div><textarea aria-label="优化提示词" id="manual" hidden readonly></textarea></div></div>
+<div class="card board"><div class="row"><h2 id="summary"></h2><select id="sort" aria-label="排序"><option value="size">按文件大小</option><option value="images">按贴图字节</option><option value="saving">按索引可省量</option><option value="triangles">按三角面数</option></select></div>
+<p class="dim" id="hint"></p><div class="scroll"><table><thead><tr><th>点击文件名查看</th><th>体积</th><th>三角面</th><th>顶点</th><th>贴图</th><th>索引可省</th></tr></thead><tbody id="list"></tbody></table></div>
+<details><summary>数字怎么读？支持哪些文件？</summary><p>按 bufferView 去重，按 POSITION 记录计顶点。只统计网格一次，不累加场景实例。贴图为文件内编码字节，其他含动画、头部和对齐。索引可省量仅估算最大值小于 65,535 的 32 位索引缩至 16 位后的载荷差额。文件大小不能直接推断帧率、显存或传输量。</p><p>每批最多 50 个单 BIN 的 GLB 2.0。暂不支持外部资源、稀疏属性、Draco、Meshopt 和重叠视图。单文件超时 30 秒。本工具不修改模型，也不替代格式验证器。导出 JSON 包含文件名和统计数据，不含原模型。</p></details>
+<a href="https://github.com/kobingogo/awesome-ai-game-dev/blob/main/research/ayi/README.md">为什么一棵雪松比钟楼还占空间？看 26 个模型的实测 ↗</a></div>
+<section id="doctor"><small>02　/　GAME DOCTOR</small><h2>镜头转个弯，角色去哪了？</h2><p>进入 Three.js 小场景，切换遮挡与修复视角。对照同一条视线，查看实时绘制次数、三角面和资源计数。</p>
+<div class="tools"><a class="button" href="./lab/">打开 3D 实验室 →</a><a class="button" href="./report.html">看诊断报告</a><a class="ghost" href="https://github.com/kobingogo/awesome-ai-game-dev/tree/main/skills/game-doctor">安装 Skill ↗</a></div></section>
+<footer>Kobin · 本地分析，无需登录<div class="links"><a href="https://github.com/kobingogo/awesome-ai-game-dev/blob/main/routes.md">5 条开发路线</a><a href="https://github.com/kobingogo/awesome-ai-game-dev/blob/main/prompts/3d.md">12 条提示词</a></div></footer></main>
+<script id="parser" type="text/plain">__PARSER__</script>
+<script>const demoData=__DATA__;
+__APP__</script></html>

@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,">
+<div id="visible">open</div><div hidden id="hidden">open</div>
+<div style="opacity:0"><div id="transparent">open</div></div>
+<div id="outside" style="position:absolute;left:-1000px">open</div>
+<div style="position:relative"><div id="covered">open</div><div style="position:absolute;inset:0;background:white">closed</div></div>
+<div class="twice">open</div><div class="twice">open</div>
+<script>
+let n=0;
+window.__gameDoctor=()=>({memory:{geometries:++n,textures:1},render:{calls:2,triangles:1}});
+</script>

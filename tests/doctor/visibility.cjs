@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'visibility-'));
+const steps=['#hidden','#transparent','#outside','#covered','#missing','.twice','#visible'].map(selector=>({op:'check',selector,text:'open'}));
+for(let i=0;i<3;i++)steps.push({op:'sample',series:'synthetic',ms:550});
+const plan=path.join(dir,'plan.json'),out=path.join(dir,'out');
+fs.writeFileSync(plan,JSON.stringify({steps,title:'<script>bad()</script>'}));
+const r=require('node:child_process').spawnSync(process.execPath,['skills/game-doctor/scripts/probe.cjs','tests/doctor/visibility.html',plan,out],{stdio:'inherit'});
+assert.equal(r.status,1);
+const result=JSON.parse(fs.readFileSync(path.join(out,'report.json')));
+assert.deepEqual(result.steps.slice(0,7).map(s=>s.pass),[false,false,false,false,false,false,true]);
+assert.equal(result.errors.length,0);
+assert.match(result.trend,/持续增长/);
+assert(!fs.readFileSync(path.join(out,'report.html'),'utf8').includes('<script>'));
+console.log('Visibility, resource trend and escaping OK',out);

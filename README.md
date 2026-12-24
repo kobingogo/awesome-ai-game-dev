@@ -1,6 +1,10 @@
 # 一个人，用 AI 做 3D 游戏
 
-从一个能走通的街角开始。这里有 **5 条开发路线、12 段可复制提示词、10 个工具项目**，以及可以在自己项目里复用的诊断脚本。
+**[在线体检你的 GLB 模型 →](https://kobingogo.github.io/awesome-ai-game-dev/)**　·　[体验 Three.js 镜头实验](https://kobingogo.github.io/awesome-ai-game-dev/lab/)　·　[查看 Game Doctor 报告](https://kobingogo.github.io/awesome-ai-game-dev/report.html)
+
+把一个或多个 GLB 拖进 **Model Inspector**，按贴图、面数或索引可省量排序。点文件名看诊断，复制针对该模型的优化提示词，或导出 JSON。无需登录，模型留在浏览器。没有模型？先看内置的雪松与钟楼。**离线使用**：下载下方 ZIP，解压后双击 `Model-Inspector.html`。离线文件支持体检，3D 实验室和报告走在线入口。
+
+这里有 **5 条开发路线、12 段可复制提示词、10 个工具项目**，以及可以在自己项目里复用的诊断脚本。
 
 [下载完整工具包](https://github.com/kobingogo/awesome-ai-game-dev/archive/refs/heads/main.zip) · [挑工具](tools.md) · [看长图](assets/game-tools.png) · [直接拿提示词](prompts/3d.md)
 
@@ -16,18 +20,24 @@
 
 ## 原创工具 · Game Doctor
 
-**按钮明明看得见，手机上怎么点都没反应？** 在我们搭的故障样本里，自己写的透明遮罩挡住了城门。换宽屏就正常。下面是同一位置触控后的两张实测图。
+**角色消失，到底是模型丢了，还是镜头站在墙后？** 在[雾灯岛](https://kobingogo.github.io/awesome-ai-game-dev/lab/)里切换两个镜头，同一个角色、同一面墙，只调整相机位置。
 
-| 修复前 · 城门关闭 | 修复后 · 城门已开 |
+| 原镜头 | 防遮挡 |
 |---|---|
-| <img src="tests/doctor/evidence/baseline/01.png" alt="点击后城门仍然关闭" width="186"> | <img src="tests/doctor/evidence/fixed/01.png" alt="同一位置点击后城门已开" width="186"> |
+| ![角色被墙挡住](tests/3d/before.png) | ![角色可见](tests/3d/after.png) |
 
-[看复现过程与日志](tests/doctor/README.md) · [八张诊断卡](skills/game-doctor/references/probes.md) · [运行脚本](skills/game-doctor/references/run.md)
+[Three.js 实测与复跑](tests/3d/README.md) · [窄屏触控案例](tests/doctor/README.md) · [八张诊断卡](skills/game-doctor/references/probes.md) · [自动化脚本使用说明](skills/game-doctor/references/run.md)
+
+在自己的项目目录中为 Codex 安装单个 Skill（需要 Node 和网络，按 CLI 提示确认）。安装后打开新会话。自动采样还需要单独准备 Playwright 和浏览器。
+
+```sh
+npx skills@1.12.2 add kobingogo/awesome-ai-game-dev --skill game-doctor -a codex
+```
 
 **直接使用**　把工具包和你的工程交给 Agent，复制下段。也可以把整个 [game-doctor](skills/game-doctor) 目录放进支持 SKILL.md 的客户端技能目录，保留 references 和 scripts。只想手工诊断时不用安装 Playwright。
 
 ```text
-请读 skills/game-doctor/SKILL.md。先不要改我的游戏。
+使用 $game-doctor，或读工具包的 skills/game-doctor/SKILL.md。先不要改我的游戏。
 我最担心的是：手机上靠近建筑转身时，角色会消失。
 固定路线、视口和输入，做一个失败样例和一个正常对照。
 告诉我操作步骤、现象、证据位置、能推翻你判断的实验和最小修复建议。
@@ -68,7 +78,7 @@
 
 [项目入口与限制](tools.md) · [无攻略首玩](skills/game-first-play/SKILL.md) · [验收表](checklists/playtest.md) · [通用提示词](prompts/start.md)
 
-**验证范围**　Game Doctor 已运行本仓库的浏览器故障样本。模型分析使用固定版本文件。第三方组合未逐一联调，未验证微信真机性能。这个仓库提供开发方法和工具，没有附带可直接发行的 3D 成品。
+**验证范围**　Game Doctor 已运行浏览器触控样本和 Three.js 镜头实验。[本地构建和测试](site/README.md)。模型分析使用固定版本文件。第三方组合未逐一联调，未验证微信真机性能。这个仓库提供开发方法和工具，没有附带可直接发行的 3D 成品。
 
 欢迎在 [Issues](https://github.com/kobingogo/awesome-ai-game-dev/issues) 附上引擎版本、复现步骤和脱敏截图。请勿提交密钥和私有素材。
 

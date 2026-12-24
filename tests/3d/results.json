@@ -1,0 +1,132 @@
+{
+  "title": "雾灯岛 · 镜头遮挡回归",
+  "notes": "第一步确认原镜头确实被墙挡住，随后切至防遮挡镜头。每轮重新分配几何与材质并释放旧资源后再次修复，比较同一个场景的计数。无头 Chrome 的帧率仅供本次实验参考。",
+  "version": "159.0.8154.113",
+  "viewport": {
+    "width": 900,
+    "height": 760
+  },
+  "touch": false,
+  "steps": [
+    {
+      "op": "check",
+      "selector": "#status",
+      "text": "视线受阻",
+      "label": "确认基线问题",
+      "actual": "视线受阻",
+      "pass": true,
+      "image": "01.png"
+    },
+    {
+      "op": "key",
+      "key": "2",
+      "label": "把相机移到遮挡物前",
+      "image": "02.png"
+    },
+    {
+      "op": "check",
+      "selector": "#status",
+      "text": "视线通畅",
+      "label": "检查角色胸口视线",
+      "actual": "视线通畅",
+      "pass": true,
+      "image": "03.png"
+    },
+    {
+      "op": "sample",
+      "ms": 2000,
+      "label": "防遮挡 · 首轮",
+      "series": "同一镜位",
+      "perf": {
+        "n": 120,
+        "p50": 16.7,
+        "p95": 16.7,
+        "long": 0,
+        "fps": 60
+      },
+      "resources": {
+        "calls": 87,
+        "triangles": 2512,
+        "geometries": 4,
+        "textures": 1
+      },
+      "image": "04.png"
+    },
+    {
+      "op": "key",
+      "key": "r",
+      "label": "重开场景",
+      "image": "05.png"
+    },
+    {
+      "op": "key",
+      "key": "2",
+      "label": "再次启用防遮挡",
+      "image": "06.png"
+    },
+    {
+      "op": "sample",
+      "ms": 2000,
+      "label": "防遮挡 · 第二轮",
+      "series": "同一镜位",
+      "perf": {
+        "n": 121,
+        "p50": 16.7,
+        "p95": 16.7,
+        "long": 0,
+        "fps": 60
+      },
+      "resources": {
+        "calls": 87,
+        "triangles": 2512,
+        "geometries": 4,
+        "textures": 1
+      },
+      "image": "07.png"
+    },
+    {
+      "op": "key",
+      "key": "r",
+      "label": "再次重开",
+      "image": "08.png"
+    },
+    {
+      "op": "key",
+      "key": "2",
+      "label": "恢复防遮挡",
+      "image": "09.png"
+    },
+    {
+      "op": "sample",
+      "ms": 2000,
+      "label": "防遮挡 · 第三轮",
+      "series": "同一镜位",
+      "perf": {
+        "n": 121,
+        "p50": 16.7,
+        "p95": 16.8,
+        "long": 0,
+        "fps": 60
+      },
+      "resources": {
+        "calls": 87,
+        "triangles": 2512,
+        "geometries": 4,
+        "textures": 1
+      },
+      "image": "10.png"
+    },
+    {
+      "op": "check",
+      "selector": "#status",
+      "text": "视线通畅",
+      "label": "末轮复查",
+      "actual": "视线通畅",
+      "pass": true,
+      "image": "11.png"
+    }
+  ],
+  "errors": [],
+  "status": "checks-passed",
+  "trend": "同一镜位 geometries 4 → 4 → 4 / 同一镜位 textures 1 → 1 → 1"
+}
