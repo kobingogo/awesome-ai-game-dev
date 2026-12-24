@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>接住下班的星星</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080e20;color:#f2f4ff;font:16px system-ui;display:grid;place-items:center;min-height:100dvh}
+main{width:min(100vw,480px,65dvh);position:relative;overflow:hidden;border-radius:18px;background:linear-gradient(#101737,#464087 65%,#df817c 90%,#202956 90%)}
+canvas{width:100%;display:block;touch-action:none}header{position:absolute;top:4%;left:6%;right:6%;display:flex;justify-content:space-between;font:bold 20px monospace;pointer-events:none}
+section{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#10132e33}
+[hidden]{display:none}h1{font-size:clamp(21px,6vw,32px);margin:8px 0}p{line-height:1.7;margin:6px 0 20px}small{letter-spacing:3px;color:#ffe69a}
+button{background:#e0fa88;color:#112036;border:none;border-radius:40px;font:bold 18px system-ui;padding:13px 28px;justify-self:center;cursor:pointer}
+</style>
+<main>
+<canvas width="800" height="1200" aria-label="左右拖动纸船，或使用方向键"></canvas>
+<header><span id="points"></span><span id="timer"></span></header>
+<section><small>★　NIGHT SHIFT　★</small><h1></h1><p>拖动纸船或按 ← →<br>接星星加 1 分，碰雨滴扣 1 分</p><button>开始游戏</button></section>
+</main>
+<script>
+// 改这三项即可定制标题、单局秒数和掉落速度（像素/秒）
+const config = {title:'接住下班的星星', seconds:30, speed:175};
+const el = s => document.querySelector(s);
+const canvas = el('canvas'), ctx = canvas.getContext('2d');
+ctx.scale(2,2);
+document.title = el('h1').textContent = config.title;
+let x=200, items=[], score=0, elapsed=0, next=0, last=0, running=false;
+const keys = new Set();
+function move(pos){ x=Math.max(38, Math.min(362,pos)); }
+function steer(e){
+  const box=canvas.getBoundingClientRect();
+  if(running) move((e.clientX-box.left)*400/box.width);
+}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);steer(e)};
+canvas.onpointermove=e=>{if(e.buttons) steer(e)};
+window.onkeydown=e=>{if(running) keys.add(e.key)};
+window.onkeyup=e=>keys.delete(e.key);
+window.onblur=()=>keys.clear();
+document.onvisibilitychange=()=>{last=performance.now();keys.clear()};
+function polygon(color,coords){
+  ctx.fillStyle=color;ctx.beginPath();
+  for(const [a,b] of coords) ctx.lineTo(a,b);
+  ctx.closePath();ctx.fill();
+}
+function paint(){
+  ctx.clearRect(0,0,400,600);
+  ctx.fillStyle='#ffffff80';
+  for(let i=1;i<72;i++) ctx.fillRect(i*137%400,i*i*53%488,2,2);
+  ctx.fillStyle='#fff3ce';ctx.beginPath();ctx.arc(320,108,30,0,2*Math.PI);ctx.fill();
+  for(const o of items){
+    ctx.save();ctx.translate(o.x,o.y);
+    if(o.rain){
+      ctx.fillStyle='#78e6ff';ctx.beginPath();ctx.arc(0,3,10,0,Math.PI*2);ctx.fill();
+      polygon('#78e6ff',[[-9,0],[0,-17],[9,0]]);
+    }else{
+      polygon('#ffe378',Array.from({length:10},(_,i)=>{
+        const a=i*Math.PI/5,r=i%2?7:16;return [Math.sin(a)*r,-Math.cos(a)*r]
+      }));
+    }
+    ctx.restore();
+  }
+  ctx.save();ctx.translate(x,520);
+  polygon('#fff7dc',[[-38,-10],[38,-10],[20,12],[-20,12]]);
+  polygon('#f3b59e',[[-38,-10],[0,0],[38,-10],[20,12]]);
+  polygon('#ffedac',[[-21,-10],[0,-32],[22,-10]]);
+  ctx.restore();
+  el('#points').textContent='★ '+score;
+  el('#timer').textContent=Math.max(0,Math.ceil(config.seconds-elapsed))+' s';
+}
+function frame(now){
+  const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;
+  if(!document.hidden){
+    elapsed+=dt;
+    move(x+dt*300*(Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'))));
+    if(elapsed>=next){
+      items.push({x:next===0?200:20+Math.random()*360,y:60,rain:next>0&&Math.random()<.28});
+      next+=.65;
+    }
+    items=items.filter(o=>{
+      const prev=o.y;o.y+=config.speed*dt;
+      if(prev<510&&o.y>=510&&Math.abs(o.x-x)<=42){score+=o.rain?-1:1;return false}
+      return o.y<610;
+    });
+  }
+  paint();
+  if(elapsed<config.seconds) return requestAnimationFrame(frame);
+  running=false;el('section').hidden=false;el('h1').textContent='本局得分 '+score;
+  el('button').textContent='再来一局';
+}
+el('button').onclick=()=>{
+  if(running)return;
+  running=true;keys.clear();items=[];x=200;elapsed=score=next=0;
+  el('section').hidden=true;last=performance.now();paint();requestAnimationFrame(frame);
+};
+paint();
+</script>
+</html>
