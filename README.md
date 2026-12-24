@@ -1,5 +1,9 @@
 # 一个人，用 AI 做第一个小游戏 🎮
 
+## [▶ 点击试玩《接住下班的星星》](https://kobingogo.github.io/awesome-ai-game-dev/)
+
+手机左右拖动纸船，电脑也可以按 ← →。接星星加分，碰雨滴扣分，30 秒一局。无需下载或登录。
+
 **先跑通一局，再决定装什么。** 这里有 10 个开源项目、一个可以直接改的网页小游戏，以及一套让 Agent 自己试玩、记录问题的方法。
 
 [看工具长图](#工具长图)　·　[10 个项目直达](tools.md)　·　[下载完整工具包 ZIP](https://github.com/kobingogo/awesome-ai-game-dev/archive/refs/heads/main.zip)
@@ -32,7 +36,7 @@
 
 ## 想先看效果？打开《接住下班的星星》
 
-1. [下载 ZIP](https://github.com/kobingogo/awesome-ai-game-dev/archive/refs/heads/main.zip)，在电脑解压，双击 **examples/stars.html**。无需安装 Node、注册账号或填写 API Key。[查看源码](examples/stars.html)
+1. [直接在线玩](https://kobingogo.github.io/awesome-ai-game-dev/)。想改源码或离线玩？[下载 ZIP](https://github.com/kobingogo/awesome-ai-game-dev/archive/refs/heads/main.zip)，在电脑解压，双击 **examples/stars.html**。无需安装 Node、注册账号或填写 API Key。[查看源码](examples/stars.html)
 2. 点击开始，先别动。第一颗星星会落在船上，分数应从 0 变成 1。然后左右拖动或按方向键躲雨滴。
 3. 30 秒后点「再来一局」，检查分数归零、计时回到 30。网页样例不包含微信工程、联网排行或广告。
 
